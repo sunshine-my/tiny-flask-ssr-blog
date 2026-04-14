@@ -132,3 +132,98 @@ input[type=submit] {
   align-self: start;
   min-width: 10em;
 }
+
+.post-footer {
+  margin-top: 0.5em;
+  padding-top: 0.5em;
+  border-top: 1px solid #eee;
+}
+
+.like-count {
+  color: #377ba8;
+  font-size: 0.9em;
+}
+
+.like-section {
+  margin: 1em 0;
+}
+
+.like-btn {
+  background: none;
+  border: 1px solid #377ba8;
+  color: #377ba8;
+  padding: 0.3em 0.8em;
+  cursor: pointer;
+  border-radius: 3px;
+  font-size: 1em;
+}
+
+.like-btn:hover {
+  background: #f0f7fb;
+}
+
+.like-btn.liked {
+  background: #377ba8;
+  color: white;
+}
+
+.like-btn.small {
+  font-size: 0.85em;
+  padding: 0.2em 0.5em;
+}
+
+.comment {
+  margin: 1em 0;
+  padding: 0.5em;
+  background: #f9f9f9;
+  border-radius: 4px;
+}
+
+.comment-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+.comment-time {
+  color: slategray;
+  font-size: 0.85em;
+}
+
+.comment-body {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.inline-form {
+  display: inline;
+}
+
+.inline-form button {
+  margin: 0;
+}
+
+.delete-btn {
+  background: none;
+  border: 1px solid #cc2f2e;
+  color: #cc2f2e;
+  padding: 0.2em 0.5em;
+  cursor: pointer;
+  border-radius: 3px;
+  font-size: 0.85em;
+}
+
+.delete-btn:hover {
+  background: #cc2f2e;
+  color: white;
+}
+
+.comment-divider {
+  margin: 0.5em 0;
+}
+
+.no-comments {
+  color: slategray;
+  font-style: italic;
+}

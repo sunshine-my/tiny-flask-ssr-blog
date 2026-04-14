@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post['title'] }}{% endblock %}
+
+{% block header %}
+  <h1>{{ post['title'] }}</h1>
+  <div class="about">by {{ post['username'] }} on {{ post['created'].strftime('%Y-%m-%d %H:%M') }}</div>
+  {% if g.user['id'] == post['author_id'] %}
+    <a class="action" href="{{ url_for('blog.update', id=post['id']) }}">Edit</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+  <p class="body">{{ post['body'] }}</p>
+
+  <div class="like-section">
+    <form action="{{ url_for('comment.toggle_like', object_type='post', object_id=post['id']) }}" method="post">
+      <button type="submit" class="like-btn {% if user_liked_post %}liked{% endif %}">
+        {% if user_liked_post %}★{% else %}☆{% endif %} {{ post_like_count }} like(s)
+      </button>
+    </form>
+  </div>
+
+  <hr>
+
+  <h3>Comments ({{ comments|length }})</h3>
+
+  {% if g.user %}
+    <form action="{{ url_for('comment.create_comment', post_id=post['id']) }}" method="post">
+      <textarea name="body" rows="3" placeholder="Write a comment..." required></textarea>
+      <button type="submit">Submit Comment</button>
+    </form>
+  {% else %}
+    <p><a href="{{ url_for('auth.login') }}">Log in</a> to comment.</p>
+  {% endif %}
+
+  {% for comment in comments %}
+    <div class="comment">
+      <div class="comment-header">
+        <strong>{{ comment['username'] }}</strong>
+        <span class="comment-time">{{ comment['created'].strftime('%Y-%m-%d %H:%M') }}</span>
+        <form action="{{ url_for('comment.toggle_like', object_type='comment', object_id=comment['id']) }}" method="post" class="inline-form">
+          <button type="submit" class="like-btn small {% if comment['id'] in user_liked_comments %}liked{% endif %}">
+            {% if comment['id'] in user_liked_comments %}★{% else %}☆{% endif %}
+            {{ comment_like_counts.get(comment['id'], 0) }}
+          </button>
+        </form>
+        {% if g.user and g.user['id'] == post['author_id'] %}
+          <form action="{{ url_for('comment.delete_comment', id=comment['id']) }}" method="post" class="inline-form">
+            <button type="submit" class="delete-btn" onclick="return confirm('Delete this comment?');">Delete</button>
+          </form>
+        {% endif %}
+      </div>
+      <p class="comment-body">{{ comment['body'] }}</p>
+    </div>
+    {% if not loop.last %}
+      <hr class="comment-divider">
+    {% endif %}
+  {% endfor %}
+
+  {% if comments|length == 0 %}
+    <p class="no-comments">No comments yet. Be the first to comment!</p>
+  {% endif %}
+
+  <hr>
+  <a href="{{ url_for('blog.index') }}">← Back to all posts</a>
+{% endblock %}
