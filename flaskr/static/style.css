@@ -132,3 +132,170 @@ input[type=submit] {
   align-self: start;
   min-width: 10em;
 }
+
+.post-title-link {
+  text-decoration: none;
+}
+
+.post-title-link:hover {
+  text-decoration: underline;
+}
+
+.post-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.like-form {
+  margin: 0;
+  display: inline;
+}
+
+.like-btn {
+  background: #f0f0f0;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  padding: 0.3rem 0.8rem;
+  cursor: pointer;
+  font-size: 0.9em;
+  transition: all 0.2s;
+}
+
+.like-btn:hover {
+  background: #ffebee;
+  border-color: #ef9a9a;
+}
+
+.like-btn.liked {
+  background: #ffebee;
+  border-color: #e57373;
+  color: #c62828;
+}
+
+.like-btn.small {
+  padding: 0.15rem 0.5rem;
+  font-size: 0.8em;
+}
+
+.like-count {
+  color: #666;
+  font-size: 0.9em;
+}
+
+.like-count.small {
+  font-size: 0.8em;
+}
+
+.comments {
+  margin-top: 2rem;
+}
+
+.comments h2 {
+  font-size: 1.3em;
+  margin-bottom: 1rem;
+  color: #555;
+}
+
+.comment-form textarea {
+  min-height: 6em;
+}
+
+.submit-btn {
+  align-self: start;
+  padding: 0.5rem 1.5rem;
+  background: #377ba8;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.submit-btn:hover {
+  background: #2c6a8f;
+}
+
+.login-prompt {
+  color: #666;
+  font-style: italic;
+}
+
+.comment-list {
+  margin-top: 1.5rem;
+}
+
+.comment {
+  padding: 1rem 0;
+}
+
+.comment-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.comment-author {
+  font-weight: bold;
+  color: #377ba8;
+}
+
+.comment-date {
+  color: #999;
+  font-size: 0.85em;
+}
+
+.comment-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.comment-body {
+  margin: 0;
+  color: #444;
+  line-height: 1.4;
+}
+
+.comment-divider {
+  border-top: 1px solid #eee;
+}
+
+.no-comments {
+  color: #888;
+  font-style: italic;
+  text-align: center;
+  padding: 1rem;
+}
+
+.delete-form {
+  margin: 0;
+  display: inline;
+}
+
+.delete-btn {
+  background: #ffebee;
+  border: 1px solid #ef9a9a;
+  color: #c62828;
+  border-radius: 4px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.8em;
+  cursor: pointer;
+}
+
+.delete-btn:hover {
+  background: #ffcdd2;
+}
+
+.back-link {
+  margin-top: 2rem;
+}
+
+.back-link a {
+  text-decoration: none;
+}
+
+.back-link a:hover {
+  text-decoration: underline;
+}

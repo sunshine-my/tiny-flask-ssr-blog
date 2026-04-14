@@ -9,6 +9,8 @@ from werkzeug.exceptions import abort
 
 from .auth import login_required
 from .db import get_db
+from .like import get_like_count
+from .like import has_liked
 
 bp = Blueprint("blog", __name__)
 
@@ -22,7 +24,15 @@ def index():
         " FROM post p JOIN user u ON p.author_id = u.id"
         " ORDER BY created DESC"
     ).fetchall()
-    return render_template("blog/index.html", posts=posts)
+
+    posts_with_likes = []
+    for post in posts:
+        post_dict = dict(post)
+        post_dict["like_count"] = get_like_count("post", post["id"])
+        post_dict["has_liked"] = has_liked(g.user["id"] if g.user else None, "post", post["id"])
+        posts_with_likes.append(post_dict)
+
+    return render_template("blog/index.html", posts=posts_with_likes)
 
 
 def get_post(id, check_author=True):
@@ -123,3 +133,35 @@ def delete(id):
     db.execute("DELETE FROM post WHERE id = ?", (id,))
     db.commit()
     return redirect(url_for("blog.index"))
+
+
+@bp.route("/<int:id>")
+def detail(id):
+    """Show a single post with its comments and likes."""
+    post = get_post(id, check_author=False)
+    post_dict = dict(post)
+    post_dict["like_count"] = get_like_count("post", id)
+    post_dict["has_liked"] = has_liked(g.user["id"] if g.user else None, "post", id)
+
+    db = get_db()
+    comments = db.execute(
+        "SELECT c.id, c.body, c.created, c.author_id, u.username"
+        " FROM comment c JOIN user u ON c.author_id = u.id"
+        " WHERE c.post_id = ?"
+        " ORDER BY c.created DESC",
+        (id,),
+    ).fetchall()
+
+    comments_with_likes = []
+    for comment in comments:
+        comment_dict = dict(comment)
+        comment_dict["like_count"] = get_like_count("comment", comment["id"])
+        comment_dict["has_liked"] = has_liked(g.user["id"] if g.user else None, "comment", comment["id"])
+        comments_with_likes.append(comment_dict)
+
+    return render_template(
+        "blog/detail.html",
+        post=post_dict,
+        comments=comments_with_likes,
+        is_post_author=post["author_id"] == (g.user["id"] if g.user else None)
+    )
