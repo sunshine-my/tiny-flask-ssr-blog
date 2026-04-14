@@ -9,6 +9,7 @@ from werkzeug.exceptions import abort
 
 from .auth import login_required
 from .db import get_db
+from .comment import get_like_counts, get_user_likes
 
 bp = Blueprint("blog", __name__)
 
@@ -22,7 +23,11 @@ def index():
         " FROM post p JOIN user u ON p.author_id = u.id"
         " ORDER BY created DESC"
     ).fetchall()
-    return render_template("blog/index.html", posts=posts)
+
+    like_counts = get_like_counts(posts, "post")
+    user_likes = get_user_likes(posts, "post", g.user["id"] if g.user else None)
+
+    return render_template("blog/index.html", posts=posts, like_counts=like_counts, user_likes=user_likes)
 
 
 def get_post(id, check_author=True):
@@ -55,6 +60,47 @@ def get_post(id, check_author=True):
         abort(403)
 
     return post
+
+
+@bp.route("/<int:id>")
+def post_detail(id):
+    """Show a single post with comments and likes."""
+    post = get_post(id, check_author=False)
+    db = get_db()
+
+    comments = db.execute(
+        "SELECT c.id, c.body, c.created, c.author_id, u.username"
+        " FROM comment c JOIN user u ON c.author_id = u.id"
+        " WHERE c.post_id = ?"
+        " ORDER BY c.created DESC",
+        (id,),
+    ).fetchall()
+
+    post_like_count = db.execute(
+        "SELECT COUNT(*) as count FROM likes WHERE object_type = 'post' AND object_id = ?",
+        (id,),
+    ).fetchone()["count"]
+
+    user_liked_post = False
+    if g.user:
+        like = db.execute(
+            "SELECT id FROM likes WHERE user_id = ? AND object_type = 'post' AND object_id = ?",
+            (g.user["id"], id),
+        ).fetchone()
+        user_liked_post = like is not None
+
+    comment_like_counts = get_like_counts(comments, "comment")
+    user_liked_comments = get_user_likes(comments, "comment", g.user["id"] if g.user else None)
+
+    return render_template(
+        "blog/post_detail.html",
+        post=post,
+        comments=comments,
+        post_like_count=post_like_count,
+        user_liked_post=user_liked_post,
+        comment_like_counts=comment_like_counts,
+        user_liked_comments=user_liked_comments,
+    )
 
 
 @bp.route("/create", methods=("GET", "POST"))
