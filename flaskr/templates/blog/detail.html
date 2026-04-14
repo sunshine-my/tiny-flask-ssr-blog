@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}{{ post['title'] }}{% endblock %}</h1>
+  <div class="about">by {{ post['username'] }} on {{ post['created'].strftime('%Y-%m-%d') }}</div>
+{% endblock %}
+
+{% block content %}
+  <article class="post">
+    <p class="body">{{ post['body'] }}</p>
+
+    <div class="post-actions">
+      <form method="post" action="{{ url_for('blog.like_post', post_id=post['id']) }}" class="like-form">
+        <button type="submit" class="like-button {% if user_liked %}liked{% endif %}">
+          {% if user_liked %}
+            ❤️ Liked
+          {% else %}
+            🤍 Like
+          {% endif %}
+        </button>
+        <span class="like-count">{{ like_count }} likes</span>
+      </form>
+
+      {% if g.user['id'] == post['author_id'] %}
+        <a class="action" href="{{ url_for('blog.update', id=post['id']) }}">Edit</a>
+      {% endif %}
+    </div>
+  </article>
+
+  <hr>
+
+  <section class="comments">
+    <h2>Comments ({{ comments|length }})</h2>
+
+    {% if g.user %}
+      <form method="post" action="{{ url_for('blog.add_comment', post_id=post['id']) }}" class="comment-form">
+        <textarea name="body" id="body" rows="3" placeholder="Write a comment..." required></textarea>
+        <input type="submit" value="Post Comment">
+      </form>
+    {% else %}
+      <p><a href="{{ url_for('auth.login') }}">Log in</a> to post a comment.</p>
+    {% endif %}
+
+    {% for comment in comments %}
+      <div class="comment">
+        <div class="comment-header">
+          <strong>{{ comment['username'] }}</strong>
+          <span class="comment-date">{{ comment['created'].strftime('%Y-%m-%d %H:%M') }}</span>
+        </div>
+        <p class="comment-body">{{ comment['body'] }}</p>
+        <div class="comment-actions">
+          {% if g.user %}
+            <form method="post" action="{{ url_for('blog.like_comment', comment_id=comment['id']) }}" class="like-form">
+              {% set comment_liked = has_user_liked(g.user['id'], comment['id'], 'comment') if g.user else False %}
+              <button type="submit" class="like-button small {% if comment_liked %}liked{% endif %}">
+                {% if comment_liked %}
+                  ❤️
+                {% else %}
+                  🤍
+                {% endif %}
+              </button>
+              <span class="like-count small">{{ comment['like_count'] }}</span>
+            </form>
+          {% else %}
+            <span class="like-count small">🤍 {{ comment['like_count'] }}</span>
+          {% endif %}
+
+          {% if g.user and g.user['id'] == post['author_id'] %}
+            <form method="post" action="{{ url_for('blog.delete_comment', post_id=post['id'], comment_id=comment['id']) }}" class="delete-form" onsubmit="return confirm('Delete this comment?');">
+              <button type="submit" class="delete-button">Delete</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    {% else %}
+      <p class="no-comments">No comments yet. Be the first to comment!</p>
+    {% endfor %}
+  </section>
+
+  <hr>
+  <a href="{{ url_for('blog.index') }}">← Back to posts</a>
+{% endblock %}
